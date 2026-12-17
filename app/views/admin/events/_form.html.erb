@@ -1,0 +1,14 @@
+<%= render "shared/errors", model: event %>
+<%= form_with model: [:admin, event] do |f| %>
+  <div class="mb-3">
+    <%= f.label :name, "Event name", class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", required: true, maxlength: 120, autofocus: true, placeholder: "Office Secret Santa 2026" %>
+  </div>
+  <div class="mb-4">
+    <%= f.label :expires_on, "Links stop working after (optional)", class: "form-label" %>
+    <%= f.date_field :expires_on, class: "form-control" %>
+    <div class="form-text">Leave empty to keep links active indefinitely.</div>
+  </div>
+  <%= f.submit class: "btn btn-festive", data: { turbo_submits_with: "Saving…" } %>
+  <%= link_to "Cancel", (event.persisted? ? admin_event_path(event) : admin_root_path), class: "btn btn-link" %>
+<% end %>

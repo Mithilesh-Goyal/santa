@@ -1,0 +1,38 @@
+<% content_for :title, "Your Secret Santa" %>
+<div class="container py-4 py-md-5">
+  <div class="mx-auto ss-reveal-wrap">
+    <p class="text-center text-secondary mb-2"><%= @event.name %></p>
+    <h1 class="h2 font-display text-center mb-4">Hello <%= @participant.name %>!</h1>
+
+    <%= turbo_frame_tag "reveal" do %>
+      <% if !@event.assigned? %>
+        <div class="ss-reveal-stage">
+          <div class="ss-gift" aria-hidden="true">⏳</div>
+          <h2 class="h4 mt-3">The draw hasn't happened yet</h2>
+          <p class="text-secondary mb-0">Your organizer hasn't drawn names yet. Come back to this same link soon!</p>
+        </div>
+      <% elsif @receiver %>
+        <div class="ss-reveal-stage">
+          <div class="ss-confetti" aria-hidden="true"><% 24.times do %><i></i><% end %></div>
+          <div class="ss-result">
+            <p class="text-secondary mb-2">🤫 Shhh… it's a secret</p>
+            <p class="h4 mb-3">You have to give a gift to</p>
+            <p class="ss-result-name mb-3"><%= @receiver.name %>!</p>
+            <p class="mb-0 text-secondary">🎁 Happy gifting! You can come back to this link any time to see it again.</p>
+          </div>
+        </div>
+      <% else %>
+        <div class="ss-reveal-stage">
+          <div class="ss-gift" aria-hidden="true">🎁</div>
+          <h2 class="h4 mt-3">Your Secret Santa assignment is ready.</h2>
+          <p class="text-secondary">Make sure nobody is peeking over your shoulder, then tap the button.</p>
+          <%= button_to "Reveal My Secret Santa", reveal_invitation_path(token: params[:token]), method: :post,
+                class: "btn btn-festive btn-lg", form: { data: { turbo_frame: "reveal" } },
+                data: { turbo_submits_with: "Wrapping up your gift…" } %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <p class="text-center small text-secondary mt-4">This link is personal to you. Please don't share it.</p>
+  </div>
+</div>

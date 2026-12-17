@@ -1,0 +1,37 @@
+<% content_for :title, "Draw names with friends" %>
+<section class="ss-hero">
+  <div class="container">
+    <p class="display-1 mb-2">🎁</p>
+    <h1>Secret Santa, sorted.</h1>
+    <p class="lead mx-auto mb-4 hero-lead">Add your friends, draw names in one click and share a private link with each person. Everyone finds out who they're gifting — and only them.</p>
+    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+      <%= link_to "Create an event", new_user_registration_path, class: "btn btn-warning btn-lg" %>
+      <%= link_to "Admin login", new_user_session_path, class: "btn btn-outline-light btn-lg" %>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="row g-4 text-center">
+    <div class="col-md-4">
+      <div class="ss-step-icon">📝</div>
+      <h2 class="h5">1. Add participants</h2>
+      <p class="text-secondary">Type names or paste a whole list. Edit or remove people until you're happy.</p>
+    </div>
+    <div class="col-md-4">
+      <div class="ss-step-icon">🎲</div>
+      <h2 class="h5">2. Draw names</h2>
+      <p class="text-secondary">A fair random draw makes sure nobody gets themselves and everyone gives and receives exactly once.</p>
+    </div>
+    <div class="col-md-4">
+      <div class="ss-step-icon">🔗</div>
+      <h2 class="h5">3. Share private links</h2>
+      <p class="text-secondary">Send each person their own link on WhatsApp or email. They tap to reveal who they're gifting.</p>
+    </div>
+  </div>
+
+  <div class="ss-card mt-5 p-4 text-center">
+    <h2 class="h5 mb-1">Got an invitation?</h2>
+    <p class="mb-0 text-secondary">Open the personal link your organizer sent you. There's nothing to type here — the link is your key.</p>
+  </div>
+</section>
