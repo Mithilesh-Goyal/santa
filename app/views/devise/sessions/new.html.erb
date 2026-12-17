@@ -1,0 +1,24 @@
+<% content_for :title, "Admin login" %>
+<div class="container py-5">
+  <div class="ss-card ss-narrow mx-auto">
+    <div class="ss-card-header"><h1 class="h4 font-display mb-0">🎅 Admin login</h1></div>
+    <div class="ss-card-body">
+      <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+        <div class="mb-3">
+          <%= f.label :email, class: "form-label" %>
+          <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", required: true %>
+        </div>
+        <div class="mb-3">
+          <%= f.label :password, class: "form-label" %>
+          <%= f.password_field :password, autocomplete: "current-password", class: "form-control", required: true %>
+        </div>
+        <div class="form-check mb-3">
+          <%= f.check_box :remember_me, class: "form-check-input" %>
+          <%= f.label :remember_me, "Keep me signed in", class: "form-check-label" %>
+        </div>
+        <%= f.submit "Log in", class: "btn btn-festive w-100", data: { turbo_submits_with: "Signing in…" } %>
+      <% end %>
+      <p class="text-center small mt-3 mb-0">New here? <%= link_to "Create an admin account", new_user_registration_path %></p>
+    </div>
+  </div>
+</div>

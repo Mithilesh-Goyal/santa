@@ -1,0 +1,38 @@
+<% content_for :title, "My events" %>
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 font-display mb-0">🎄 My events</h1>
+    <%= link_to "New event", new_admin_event_path, class: "btn btn-festive" %>
+  </div>
+
+  <% if @events.empty? %>
+    <div class="ss-card text-center p-5">
+      <p class="display-4 mb-2">🎁</p>
+      <h2 class="h5">No events yet</h2>
+      <p class="text-secondary">Create your first Secret Santa and add your friends.</p>
+      <%= link_to "Create an event", new_admin_event_path, class: "btn btn-festive" %>
+    </div>
+  <% else %>
+    <div class="row g-3">
+      <% @events.each do |event| %>
+        <div class="col-md-6 col-lg-4">
+          <%= link_to admin_event_path(event), class: "text-decoration-none text-reset" do %>
+            <div class="ss-card ss-card-body h-100">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h2 class="h5 font-display mb-0"><%= event.name %></h2>
+                <%= event_status_badge(event) %>
+              </div>
+              <p class="mb-1 text-secondary"><%= pluralize(event.participants.size, "participant") %></p>
+              <% if event.assigned? %>
+                <% viewed = event.participants.count { |p| p.assignment_viewed_at } %>
+                <p class="mb-0 small text-secondary"><%= viewed %> of <%= event.participants.size %> have viewed their result</p>
+              <% else %>
+                <p class="mb-0 small text-secondary">Draw not done yet</p>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

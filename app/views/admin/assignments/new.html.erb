@@ -1,0 +1,18 @@
+<% content_for :title, "Generate assignments" %>
+<div class="container py-4">
+  <div class="ss-card ss-wide mx-auto">
+    <div class="ss-card-header"><h1 class="h4 font-display mb-0">🎲 Generate assignments</h1></div>
+    <div class="ss-card-body">
+      <p>You're about to draw names for <strong><%= @event.name %></strong> with these <strong><%= @participants.size %></strong> participants:</p>
+      <p class="text-secondary"><%= @participants.map(&:name).to_sentence %></p>
+      <ul class="small text-secondary">
+        <li>Nobody is assigned themselves, and everybody gives and receives exactly once.</li>
+        <li>The draw is saved once and can't change. To change it you must reset the assignments.</li>
+        <li>Participants can't be added, edited or removed after the draw.</li>
+      </ul>
+      <%= button_to "Yes, draw names", admin_event_assignments_path(@event), method: :post, class: "btn btn-festive", form_class: "d-inline",
+            data: { turbo_submits_with: "Drawing…" } %>
+      <%= link_to "Go back", admin_event_path(@event), class: "btn btn-link" %>
+    </div>
+  </div>
+</div>

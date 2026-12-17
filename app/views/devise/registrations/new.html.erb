@@ -1,0 +1,30 @@
+<% content_for :title, "Create admin account" %>
+<div class="container py-5">
+  <div class="ss-card ss-narrow mx-auto">
+    <div class="ss-card-header"><h1 class="h4 font-display mb-0">🎄 Create admin account</h1></div>
+    <div class="ss-card-body">
+      <%= render "shared/errors", model: resource %>
+      <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+        <div class="mb-3">
+          <%= f.label :name, class: "form-label" %>
+          <%= f.text_field :name, autofocus: true, autocomplete: "name", class: "form-control", required: true %>
+        </div>
+        <div class="mb-3">
+          <%= f.label :email, class: "form-label" %>
+          <%= f.email_field :email, autocomplete: "email", class: "form-control", required: true %>
+        </div>
+        <div class="mb-3">
+          <%= f.label :password, class: "form-label" %>
+          <%= f.password_field :password, autocomplete: "new-password", class: "form-control", required: true, minlength: @minimum_password_length %>
+          <div class="form-text"><%= @minimum_password_length %> characters minimum.</div>
+        </div>
+        <div class="mb-3">
+          <%= f.label :password_confirmation, "Confirm password", class: "form-label" %>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control", required: true %>
+        </div>
+        <%= f.submit "Create account", class: "btn btn-festive w-100", data: { turbo_submits_with: "Creating…" } %>
+      <% end %>
+      <p class="text-center small mt-3 mb-0">Already have an account? <%= link_to "Log in", new_user_session_path %></p>
+    </div>
+  </div>
+</div>

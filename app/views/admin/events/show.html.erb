@@ -1,0 +1,151 @@
+<% content_for :title, @event.name %>
+<div class="container py-4">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><%= link_to "My events", admin_root_path %></li><li class="breadcrumb-item active"><%= @event.name %></li></ol></nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="h3 font-display mb-1"><%= @event.name %> <%= event_status_badge(@event) %></h1>
+      <p class="text-secondary mb-0">
+        <strong><%= @participants.size %></strong> <%= "participant".pluralize(@participants.size) %>
+        <% if @event.expires_at %> · links expire <%= l @event.expires_at.to_date, format: :long %><% end %>
+        <% if @event.assignments_generated_at %> · drawn <%= l @event.assignments_generated_at, format: :short %><% end %>
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to "Edit", edit_admin_event_path(@event), class: "btn btn-outline-secondary btn-sm" %>
+      <%= button_to "Delete", admin_event_path(@event), method: :delete, class: "btn btn-outline-danger btn-sm",
+            form: { data: { turbo_confirm: "Delete \"#{@event.name}\", its participants and its assignments? This cannot be undone." } } %>
+    </div>
+  </div>
+
+  <%# ---- Draw status / actions ---- %>
+  <% if @event.assigned? %>
+    <div class="ss-card ss-card-body mb-4 border-success">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><strong>🎉 Names are drawn.</strong> <span class="text-secondary">Share each person's link below.</span></div>
+        <div class="d-flex flex-wrap gap-2">
+          <%= link_to "View all assignments", admin_event_assignments_path(@event), class: "btn btn-pill-green" %>
+          <%= link_to "Reset assignments", confirm_reset_admin_event_assignments_path(@event), class: "btn btn-outline-danger" %>
+        </div>
+      </div>
+    </div>
+  <% else %>
+    <div class="ss-card ss-card-body mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <strong>Ready to draw?</strong>
+          <span class="text-secondary">
+            <% if @participants.size < Event::MIN_PARTICIPANTS %>Add at least <%= Event::MIN_PARTICIPANTS %> participants to draw names.<% else %>Names can't be changed after the draw unless you reset.<% end %>
+          </span>
+        </div>
+        <% if @event.can_generate? %>
+          <%= link_to "Generate assignments", new_admin_event_assignments_path(@event), class: "btn btn-festive" %>
+        <% else %>
+          <button class="btn btn-festive" disabled>Generate assignments</button>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="row g-4">
+    <%# ---- Participants table ---- %>
+    <div class="col-lg-8">
+      <div class="ss-card">
+        <div class="ss-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <h2 class="h5 mb-0">Participants & invitation links</h2>
+          <% links = @participants.map { |p| "#{p.name}: #{invitation_link(p)}" if invitation_link(p) }.compact.join("\n") %>
+          <% if links.present? %>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-controller="clipboard" data-clipboard-text-value="<%= links %>" data-action="clipboard#copy">
+              <span data-clipboard-target="label">Copy all links</span>
+            </button>
+          <% end %>
+        </div>
+        <% if @participants.empty? %>
+          <div class="ss-card-body text-secondary">No participants yet. Add some on the right.</div>
+        <% else %>
+          <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+              <thead><tr><th>Name</th><th>Status</th><th class="text-end">Invitation</th></tr></thead>
+              <tbody>
+                <% @participants.each do |participant| %>
+                  <% link = invitation_link(participant) %>
+                  <tr>
+                    <td>
+                      <strong><%= participant.name %></strong>
+                      <% if participant.email.present? %><div class="small text-secondary"><%= participant.email %></div><% end %>
+                    </td>
+                    <td><%= @event.assigned? ? participant_status_badge(participant) : tag.span("—", class: "text-secondary") %></td>
+                    <td class="text-end text-nowrap">
+                      <% if link %>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-controller="clipboard" data-clipboard-text-value="<%= link %>" data-action="clipboard#copy" aria-label="Copy link for <%= participant.name %>">
+                          <span data-clipboard-target="label">Copy link</span>
+                        </button>
+                        <%= link_to "WhatsApp", whatsapp_share_url(invitation_message(participant, @event)), class: "btn btn-sm btn-outline-success", target: "_blank", rel: "noopener noreferrer" %>
+                        <% if participant.email.present? %>
+                          <%= link_to "Email", "mailto:#{participant.email}?subject=#{ERB::Util.url_encode("Your Secret Santa link: #{@event.name}")}&body=#{ERB::Util.url_encode(invitation_message(participant, @event))}", class: "btn btn-sm btn-outline-primary" %>
+                        <% end %>
+                      <% end %>
+                      <div class="mt-1">
+                        <%= button_to "New link", regenerate_link_admin_event_participant_path(@event, participant), method: :post, class: "btn btn-link btn-sm p-0", form_class: "d-inline",
+                              form: { data: { turbo_confirm: "Create a new link for #{participant.name}? The current link will stop working." } } %>
+                        <% if @event.draft? %>
+                          · <%= link_to "Edit", edit_admin_event_participant_path(@event, participant), class: "small" %>
+                          · <%= button_to "Remove", admin_event_participant_path(@event, participant), method: :delete, class: "btn btn-link btn-sm p-0 text-danger", form_class: "d-inline",
+                                form: { data: { turbo_confirm: "Remove #{participant.name}?" } } %>
+                        <% end %>
+                      </div>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <% if @event.draft? %>
+        <div class="ss-card mb-4">
+          <div class="ss-card-header"><h2 class="h6 mb-0">Add a participant</h2></div>
+          <div class="ss-card-body">
+            <%= form_with scope: :participant, url: admin_event_participants_path(@event) do |f| %>
+              <div class="mb-2"><%= f.text_field :name, class: "form-control", placeholder: "Name", required: true, maxlength: 80, "aria-label": "Name" %></div>
+              <div class="mb-3"><%= f.email_field :email, class: "form-control", placeholder: "Email (optional)", "aria-label": "Email" %></div>
+              <%= f.submit "Add", class: "btn btn-pill-green w-100", data: { turbo_submits_with: "Adding…" } %>
+            <% end %>
+          </div>
+        </div>
+        <div class="ss-card">
+          <div class="ss-card-header"><h2 class="h6 mb-0">Add many at once</h2></div>
+          <div class="ss-card-body">
+            <%= form_with url: bulk_admin_event_participants_path(@event) do |f| %>
+              <%= f.text_area :names, rows: 6, class: "form-control mb-2", placeholder: "One name per line (or separated by commas)", "aria-label": "Names" %>
+              <%= f.submit "Add all", class: "btn btn-pill-green w-100", data: { turbo_submits_with: "Adding…" } %>
+            <% end %>
+          </div>
+        </div>
+      <% else %>
+        <div class="ss-card ss-card-body text-secondary small">
+          Participants are locked after the draw. Reset the assignments if you need to add, edit or remove someone.
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ---- Audit history ---- %>
+  <% if @audit_events.any? %>
+    <div class="ss-card mt-4">
+      <div class="ss-card-header"><h2 class="h6 mb-0">History</h2></div>
+      <ul class="list-group list-group-flush">
+        <% @audit_events.each do |audit| %>
+          <li class="list-group-item small">
+            <strong><%= audit.action.humanize %></strong>
+            <% if audit.metadata["participant"] %>— <%= audit.metadata["participant"] %><% end %>
+            <span class="text-secondary">by <%= audit.user&.name || "a deleted user" %> · <%= l audit.created_at, format: :short %></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

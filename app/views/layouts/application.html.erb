@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title).presence ? "#{content_for(:title)} · Santa" : "Santa" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#b3202a">
+    <meta name="robots" content="noindex, nofollow">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎁%3C/text%3E%3C/svg%3E">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-md navbar-dark ss-navbar">
+      <div class="container">
+        <%= link_to root_path, class: "navbar-brand" do %>🎅 Santa<% end %>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto align-items-md-center gap-md-2">
+            <% if user_signed_in? %>
+              <li class="nav-item"><%= link_to "My events", admin_root_path, class: "nav-link" %></li>
+              <li class="nav-item"><%= link_to "New event", new_admin_event_path, class: "nav-link" %></li>
+              <li class="nav-item"><%= link_to "Account", edit_user_registration_path, class: "nav-link" %></li>
+              <li class="nav-item"><%= button_to "Log out", destroy_user_session_path, method: :delete, class: "btn btn-outline-light btn-sm" %></li>
+            <% else %>
+              <li class="nav-item"><%= link_to "Admin login", new_user_session_path, class: "nav-link" %></li>
+              <li class="nav-item"><%= link_to "Create an event", new_user_registration_path, class: "btn btn-warning btn-sm" %></li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <% if notice.present? || alert.present? %>
+      <div class="container mt-3">
+        <% { notice: notice, alert: alert }.each do |type, message| %>
+          <% next if message.blank? %>
+          <div class="alert alert-<%= flash_class(type) %> alert-dismissible fade show mb-2" role="<%= type == :alert ? 'alert' : 'status' %>">
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <main><%= yield %></main>
+
+    <footer class="ss-footer text-center py-4">🎄 Spread joy, keep secrets.</footer>
+  </body>
+</html>

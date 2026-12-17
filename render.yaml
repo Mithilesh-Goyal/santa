@@ -1,0 +1,27 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Creates a Docker web service plus a PostgreSQL database and wires them together.
+databases:
+  - name: santa-db
+    databaseName: santa
+    user: santa
+    plan: free # free databases are time-limited and have no backups; see README "Backups" before using for anything important
+
+services:
+  - type: web
+    name: santa
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: santa-db
+          property: connectionString
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: APP_TIME_ZONE
+        value: UTC
+      - key: REGISTRATION_OPEN
+        value: "true" # set to "false" after you created your admin account
+      - key: RAILS_LOG_LEVEL
+        value: info

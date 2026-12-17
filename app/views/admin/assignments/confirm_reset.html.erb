@@ -1,0 +1,22 @@
+<% content_for :title, "Reset assignments" %>
+<div class="container py-4">
+  <div class="ss-card ss-wide mx-auto border-danger">
+    <div class="ss-card-header"><h1 class="h4 font-display mb-0 text-danger">⚠️ Reset assignments</h1></div>
+    <div class="ss-card-body">
+      <p>This permanently deletes the current draw for <strong><%= @event.name %></strong>.</p>
+      <ul class="small">
+        <li>Everyone's assignment disappears and "viewed" tracking is cleared.</li>
+        <li>Participants who already saw a name will see a <em>different</em> result after you draw again — tell them first.</li>
+        <li>Invitation links stay the same. The reset is recorded in the event history.</li>
+      </ul>
+      <%= form_with url: admin_event_assignments_path(@event), method: :delete do |f| %>
+        <div class="mb-3">
+          <%= f.label :confirmation, "Type RESET to confirm", class: "form-label" %>
+          <%= f.text_field :confirmation, class: "form-control", required: true, autocomplete: "off", pattern: "[Rr][Ee][Ss][Ee][Tt]" %>
+        </div>
+        <%= f.submit "Reset assignments", class: "btn btn-danger", data: { turbo_submits_with: "Resetting…" } %>
+        <%= link_to "Cancel", admin_event_path(@event), class: "btn btn-link" %>
+      <% end %>
+    </div>
+  </div>
+</div>
