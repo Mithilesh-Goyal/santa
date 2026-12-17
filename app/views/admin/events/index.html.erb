@@ -2,7 +2,10 @@
 <div class="container py-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <h1 class="h3 font-display mb-0">🎄 My events</h1>
-    <%= link_to "New event", new_admin_event_path, class: "btn btn-festive" %>
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to "🔒 Sealed Santa", sealed_events_path, class: "btn btn-outline-secondary" %>
+      <%= link_to "New event", new_admin_event_path, class: "btn btn-festive" %>
+    </div>
   </div>
 
   <% if @events.empty? %>

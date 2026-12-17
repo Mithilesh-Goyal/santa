@@ -55,7 +55,9 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "example.com").split(",").first, protocol: "https" }
+  # Links in emails (Sealed Santa) must point at the real public host.
+  mail_host = ENV.fetch("APP_HOST", "").split(",").map(&:strip).reject(&:empty?).first || ENV["RENDER_EXTERNAL_HOSTNAME"].presence || "example.com"
+  config.action_mailer.default_url_options = { host: mail_host, protocol: "https" }
 
   # Single-process in-memory cache: only used for rate-limit counters.
   config.cache_store = :memory_store, { size: 16 * 1024 * 1024 }

@@ -7,7 +7,7 @@ Rails.application.config.filter_parameters += [
 # verbatim in "Started GET ...". Redact them so logs never contain working links.
 module RedactInvitationTokenInLogs
   def filtered_path
-    super.sub(%r{\A(/invitations/)[^/?]+}, '\1[FILTERED]')
+    super.sub(%r{\A(/(?:invitations|secret)/)[^/?]+}, '\1[FILTERED]')
   end
 end
 ActiveSupport.on_load(:action_controller_base) { ActionDispatch::Request.prepend(RedactInvitationTokenInLogs) }

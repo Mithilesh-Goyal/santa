@@ -1,0 +1,30 @@
+<% content_for :title, "New sealed Secret Santa" %>
+<div class="container py-4">
+  <div class="ss-card mx-auto ss-wide-lg">
+    <div class="ss-card-header"><h1 class="h4 font-display mb-0">🔒 New sealed Secret Santa</h1></div>
+    <div class="ss-card-body">
+      <p class="text-secondary">When you click the button, names are drawn and every participant gets an email with their own private link. <strong>Nobody can see who got whom, not even you.</strong></p>
+      <%= render "shared/errors", model: @event %>
+
+      <%= form_with scope: :sealed_event, url: sealed_events_path, data: { controller: "participants-form" } do |f| %>
+        <div class="mb-4">
+          <%= f.label :name, "Event name", class: "form-label" %>
+          <%= f.text_field :name, value: @event.name, class: "form-control", required: true, maxlength: 120, autofocus: true, placeholder: "Family Secret Santa 2026" %>
+        </div>
+
+        <h2 class="h6">Participants</h2>
+        <p class="small text-secondary">Add everyone who takes part, including yourself if you want a gift to give. Email addresses must be real: that's where each link is sent.</p>
+        <div data-participants-form-target="rows">
+          <% @rows.each do |row| %><%= render "row", row: row.symbolize_keys %><% end %>
+        </div>
+        <template data-participants-form-target="template"><%= render "row", row: { name: "", email: "" } %></template>
+        <button type="button" class="btn btn-outline-secondary btn-sm mb-4" data-action="participants-form#add">+ Add another person</button>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <%= f.submit "Draw names & send emails", class: "btn btn-festive btn-lg", data: { turbo_submits_with: "Drawing and emailing…" } %>
+          <%= link_to "Cancel", sealed_events_path, class: "btn btn-link" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

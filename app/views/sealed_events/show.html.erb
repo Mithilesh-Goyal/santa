@@ -1,0 +1,41 @@
+<% content_for :title, @event.name %>
+<div class="container py-4">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><%= link_to "Sealed Secret Santa", sealed_events_path %></li><li class="breadcrumb-item active"><%= @event.name %></li></ol></nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="h3 font-display mb-1"><%= @event.name %> <span class="badge rounded-pill text-bg-success">Sealed</span></h1>
+      <p class="text-secondary mb-0"><%= pluralize(@participants.size, "participant") %> · drawn <%= l @event.drawn_at, format: :short %></p>
+    </div>
+    <%= button_to "Delete event", sealed_event_path(@event), method: :delete, class: "btn btn-outline-danger btn-sm",
+          form: { data: { turbo_confirm: "Delete \"#{@event.name}\"? Everyone's link will stop working and the draw is lost." } } %>
+  </div>
+
+  <div class="ss-card ss-card-body mb-4 border-success">
+    <strong>🔒 Sealed.</strong>
+    <span class="text-secondary">The names were drawn and emailed privately. This page can't show who got whom, and neither can anyone else. Participants find out through their own emailed link.</span>
+  </div>
+
+  <div class="ss-card">
+    <div class="ss-card-header"><h2 class="h5 mb-0">Participants</h2></div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Name</th><th>Email</th><th>Link emailed</th><th>Seen result</th><th class="text-end">Link lost?</th></tr></thead>
+        <tbody>
+          <% @participants.each do |participant| %>
+            <tr>
+              <td><strong><%= participant.name %></strong></td>
+              <td class="small"><%= participant.email %></td>
+              <td><%= participant.invitation_sent_at ? "Yes · #{l participant.invitation_sent_at, format: :short}" : "No" %></td>
+              <td><%= participant.viewed_at ? tag.span("Viewed", class: "badge rounded-pill badge-status-viewed") : tag.span("Not yet", class: "badge rounded-pill badge-status-pending") %></td>
+              <td class="text-end">
+                <%= button_to "Email a new link", resend_sealed_event_participant_path(@event, participant), method: :post, class: "btn btn-outline-secondary btn-sm",
+                      form: { data: { turbo_confirm: "Email #{participant.name} a new link? Their old link will stop working." } } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -15,6 +15,48 @@ Santa is a Ruby on Rails app for running a Secret Santa draw with friends. An ad
 
 Rules enforced by the code **and** the database: nobody is assigned themselves; everyone gives exactly one gift and receives exactly one; draws are saved atomically, can't be regenerated or changed without an explicit reset; participants are locked after the draw.
 
+## Sealed Santa (private draws, emailed links)
+
+A second, separate section of the app, reachable from **🔒 Sealed Santa** in the menu. Everything above keeps working unchanged.
+
+| | Classic events | Sealed Santa |
+|---|---|---|
+| Who sees the full list of who got whom | the admin | **nobody** (not even the creator) |
+| How participants get their link | admin copies/shares it | **emailed automatically**; the link is never shown in the app |
+| When the draw happens | when the admin clicks Generate | when the event is created |
+| Editing participants later | after a reset | not possible (create a new event) |
+
+Flow: sign in → **Sealed Santa → New sealed event** → enter an event name plus each participant's name and email → **Draw names & send emails**. The names are drawn (same fair derangement algorithm), each participant receives an email with a unique link `/secret/<token>`, and opens it to reveal only their own person.
+
+How privacy is enforced:
+
+* The draw's result is stored **encrypted** (`sealed_receiver`, Active Record encryption). The only code that decrypts it is the participant's own reveal action. There is no page, JSON endpoint, export, or admin view that lists assignments, and the creator's event page shows only delivery/viewed status.
+* The emailed links are never displayed or stored in readable form (only a SHA-256 digest is stored), so the creator cannot open anyone's link. "Email a new link" sends a fresh link to the participant's own address and invalidates the old one.
+* Emails contain the link only, never the name of the person being gifted. Mailer logging is disabled so link bodies never reach the logs; request logs redact `/secret/<token>`.
+* Everything is all-or-nothing: if any email cannot be sent, nothing is saved or drawn and the creator is told which address failed.
+* Per-event database rules: unique names, unique emails, unique link digests, and a keyed hash of each receiver with a unique index so nobody is received twice.
+
+Honest limits: the person who **runs the server** (database access + `SECRET_KEY_BASE`) could decrypt assignments with code; the app itself offers no way. A creator can type someone else's email address on purpose, which would send that person's link to a mailbox the creator controls: only add addresses you trust. Because the encrypted data is only readable with `SECRET_KEY_BASE`, back that value up (see Backups). Each address is emailed once per event creation or "new link" request, and event creation is rate limited (6 per hour per IP) to prevent abuse of your email quota.
+
+## Email
+
+Sealed Santa needs a way to send email. It is configured with environment variables; until configured, **production refuses to create sealed events** with a clear message.
+
+| Variable | Purpose |
+|---|---|
+| `MAIL_DELIVERY` | `brevo` (HTTPS API) or `smtp` |
+| `MAIL_FROM` | Sender, e.g. `Secret Santa <you@example.com>`. Must be an address your provider has verified |
+| `BREVO_API_KEY` | (brevo) API key from your Brevo account |
+| `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | (smtp) your provider's SMTP settings |
+
+**On Render's free plan, use `brevo`:** free web services block outbound SMTP ports (25/465/587), but HTTPS to Brevo's API works. Brevo's free plan allows 300 emails a day and requires you to verify the sender address (without domain authentication, some mail providers may mark messages as spam or Brevo may replace the sender address; check Brevo's current rules). Paid Render instances can use SMTP on 465/587.
+
+Setup with Brevo: create a free account → verify your sender email → create an API key (SMTP & API → API Keys) → set `MAIL_DELIVERY=brevo`, `BREVO_API_KEY=…`, `MAIL_FROM="Secret Santa <your-verified@address>"`.
+
+Local testing without a real provider: run a catching SMTP server, e.g. `docker run -p 1025:1025 -p 8025:8025 axllent/mailpit`, start the app (development sends to `localhost:1025` by default) and read the emails at <http://localhost:8025>.
+
+Links inside emails use `APP_HOST` (first host) or, on Render, `RENDER_EXTERNAL_HOSTNAME`. If you add a custom domain, put it first in `APP_HOST`.
+
 ## Stack and versions
 
 | | Version |
@@ -27,7 +69,7 @@ Rules enforced by the code **and** the database: nobody is assigned themselves; 
 | Rate limiting | rack-attack |
 | Tests | RSpec, FactoryBot, Capybara (rack_test) |
 
-No background jobs are needed, so none are configured (no Solid Queue, no Redis). Email is not sent by the app; links are shared through WhatsApp/email buttons that open the admin's own apps.
+No background jobs are needed, so none are configured (no Solid Queue, no Redis). Classic events share links through WhatsApp/email buttons that open the admin's own apps; Sealed Santa sends its emails from the server (see [Email](#email)).
 
 ## Prerequisites
 
@@ -57,7 +99,8 @@ The default `config/database.yml` connects through the local PostgreSQL socket a
 | `APP_TIME_ZONE` | any | Time zone for dates, default `UTC` |
 | `RAILS_LOG_LEVEL` | production | default `info` |
 | `RAILS_MAX_THREADS` | production | Puma threads / DB pool, default 3 |
-| `MAILER_FROM` | optional | Only used by Devise internals; no email is sent today |
+| `MAIL_DELIVERY`, `MAIL_FROM`, `BREVO_API_KEY`, `SMTP_*` | production | Email for Sealed Santa, see [Email](#email) |
+| `MAILER_FROM` | optional | Only used by Devise internals |
 
 Production uses env vars only; there is no `master.key`/credentials file to manage.
 
@@ -148,7 +191,7 @@ Known limits (by design / honest caveats):
 * Anyone holding a participant's link can reveal that participant's result. Tell people to keep it private; use **New link** if one leaks.
 * A database dump together with `SECRET_KEY_BASE` can reveal invitation links. A dump alone cannot.
 * Rate limits are per process and per IP; people sharing one IP (e.g. an office) share the budget (60 link requests per minute).
-* No password-reset email (there's no mail setup). Use `bin/rails admin:create` or the console to recover access.
+* No password-reset email yet (email is only used for Sealed Santa invitations). Use `bin/rails admin:create` or the console to recover access.
 
 ## Database schema
 

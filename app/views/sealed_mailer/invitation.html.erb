@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+  <body style="margin:0;padding:24px;background:#fff8ef;font-family:Arial,Helvetica,sans-serif;color:#2b2523;">
+    <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #f0d9d9;border-radius:16px;padding:28px;">
+      <p style="font-size:40px;margin:0 0 8px;">🎁</p>
+      <h1 style="font-family:Georgia,serif;font-size:24px;margin:0 0 12px;">Hi <%= @participant.name %>!</h1>
+      <p style="margin:0 0 16px;line-height:1.5;">You're part of the Secret Santa <strong>“<%= @event.name %>”</strong>. The names have been drawn!</p>
+      <p style="margin:0 0 24px;line-height:1.5;">Open your personal link to find out who you're giving a gift to:</p>
+      <p style="margin:0 0 24px;"><a href="<%= @url %>" style="display:inline-block;background:#b3202a;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:999px;">Reveal my Secret Santa</a></p>
+      <p style="margin:0 0 8px;font-size:13px;color:#6b625f;line-height:1.5;">Button not working? Copy this link into your browser:<br><a href="<%= @url %>" style="color:#165b33;word-break:break-all;"><%= @url %></a></p>
+      <p style="margin:16px 0 0;font-size:13px;color:#6b625f;line-height:1.5;">🤫 Keep this link private: anyone who has it can see your result. Nobody else, including the organizer, can see who you got.</p>
+    </div>
+  </body>
+</html>
