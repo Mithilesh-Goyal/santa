@@ -43,6 +43,7 @@ RSpec.configure do |config|
 
   # Rate limiting is covered by its own spec; keep it out of the way elsewhere.
   config.before { Rack::Attack.enabled = false }
+  config.before { ActionMailer::Base.deliveries.clear }
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
   config.fixture_paths = [
     Rails.root.join('spec/fixtures')

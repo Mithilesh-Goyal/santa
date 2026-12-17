@@ -1,0 +1,11 @@
+<div class="row g-2 mb-2 align-items-center" data-row>
+  <div class="col-12 col-sm-5">
+    <%= text_field_tag "participants[][name]", row[:name], class: "form-control", placeholder: "Name", maxlength: 80, "aria-label": "Participant name" %>
+  </div>
+  <div class="col-10 col-sm-6">
+    <%= email_field_tag "participants[][email]", row[:email], class: "form-control", placeholder: "Email address", "aria-label": "Participant email" %>
+  </div>
+  <div class="col-2 col-sm-1 text-end">
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="participants-form#remove" aria-label="Remove this person">✕</button>
+  </div>
+</div>

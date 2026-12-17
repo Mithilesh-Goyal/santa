@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_070400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,6 +68,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_070400) do
     t.index ["invitation_token_digest"], name: "index_participants_on_invitation_token_digest", unique: true
   end
 
+  create_table "sealed_events", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.datetime "drawn_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_sealed_events_on_user_id"
+  end
+
+  create_table "sealed_participants", force: :cascade do |t|
+    t.bigint "sealed_event_id", null: false
+    t.string "name", null: false
+    t.string "email", null: false
+    t.string "token_digest", null: false
+    t.text "sealed_receiver"
+    t.string "receiver_mac"
+    t.datetime "invitation_sent_at"
+    t.datetime "opened_at"
+    t.datetime "viewed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "sealed_event_id, lower((email)::text)", name: "index_sealed_participants_on_event_and_lower_email", unique: true
+    t.index "sealed_event_id, lower((name)::text)", name: "index_sealed_participants_on_event_and_lower_name", unique: true
+    t.index ["sealed_event_id", "receiver_mac"], name: "index_sealed_participants_on_event_and_receiver_mac", unique: true
+    t.index ["sealed_event_id"], name: "index_sealed_participants_on_sealed_event_id"
+    t.index ["token_digest"], name: "index_sealed_participants_on_token_digest", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", default: "", null: false
@@ -90,4 +118,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_070400) do
   add_foreign_key "audit_events", "users", on_delete: :nullify
   add_foreign_key "events", "users"
   add_foreign_key "participants", "events"
+  add_foreign_key "sealed_events", "users"
+  add_foreign_key "sealed_participants", "sealed_events"
 end

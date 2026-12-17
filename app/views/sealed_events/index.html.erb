@@ -1,0 +1,31 @@
+<% content_for :title, "Sealed Secret Santa" %>
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h3 font-display mb-0">🔒 Sealed Secret Santa</h1>
+    <%= link_to "New sealed event", new_sealed_event_path, class: "btn btn-festive" %>
+  </div>
+  <p class="text-secondary mb-4">Names are drawn instantly and emailed privately. Nobody, including you, can see who got whom. Looking for the classic version where you see the full list? <%= link_to "Go to my events", admin_root_path %>.</p>
+
+  <% if @events.empty? %>
+    <div class="ss-card text-center p-5">
+      <p class="display-4 mb-2">🤫</p>
+      <h2 class="h5">No sealed events yet</h2>
+      <p class="text-secondary">Add your friends' names and emails. We draw and send the links.</p>
+      <%= link_to "Create a sealed event", new_sealed_event_path, class: "btn btn-festive" %>
+    </div>
+  <% else %>
+    <div class="row g-3">
+      <% @events.each do |event| %>
+        <div class="col-md-6 col-lg-4">
+          <%= link_to sealed_event_path(event), class: "text-decoration-none text-reset" do %>
+            <div class="ss-card ss-card-body h-100">
+              <h2 class="h5 font-display"><%= event.name %></h2>
+              <p class="mb-1 text-secondary"><%= pluralize(event.participants.size, "participant") %></p>
+              <p class="mb-0 small text-secondary"><%= event.participants.count(&:viewed_at) %> have seen their result · drawn <%= l event.drawn_at, format: :short %></p>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -25,3 +25,7 @@ services:
         value: "true" # set to "false" after you created your admin account
       - key: RAILS_LOG_LEVEL
         value: info
+      # Sealed Santa sends email. Render's free web services block SMTP, so use Brevo's HTTPS API.
+      # Add BREVO_API_KEY and MAIL_FROM in the Render dashboard (Environment tab); see README "Email".
+      - key: MAIL_DELIVERY
+        value: brevo

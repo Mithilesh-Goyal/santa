@@ -15,6 +15,23 @@ class Rack::Attack
     req.ip if req.post? && req.path.match?(%r{\A/invitations/[^/]+/reveal\z})
   end
 
+  # Sealed Santa participant links and abuse limits (each created event sends emails).
+  throttle("sealed-invitations/ip", limit: 60, period: 1.minute) do |req|
+    req.ip if req.path.start_with?("/secret/")
+  end
+
+  throttle("sealed-reveal/ip", limit: 20, period: 1.minute) do |req|
+    req.ip if req.post? && req.path.match?(%r{\A/secret/[^/]+/reveal\z})
+  end
+
+  throttle("sealed-create/ip", limit: 6, period: 1.hour) do |req|
+    req.ip if req.post? && req.path == "/sealed"
+  end
+
+  throttle("sealed-resend/ip", limit: 20, period: 1.hour) do |req|
+    req.ip if req.post? && req.path.match?(%r{\A/sealed/\d+/participants/\d+/resend\z})
+  end
+
   # Brute-force protection for admin login (on top of Devise lockable).
   throttle("logins/ip", limit: 10, period: 1.minute) do |req|
     req.ip if req.post? && req.path == LOGIN_PATH
